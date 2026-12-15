@@ -1,8 +1,4 @@
 module.exports = {
-  'api-requests': [
-    { brand: 1 },
-    [{ date: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 }],
-  ],
   'brand-behaviors': [
     { brand: 1 },
     [{ 'data.Id': 1, brand: 1 }, { unique: true }],
@@ -37,14 +33,5 @@ module.exports = {
   ],
   brands: [
     [{ brand: 1 }, { unique: true }],
-  ],
-  customers: [
-    { brand: 1 },
-    [{ 'data.Id': 1, brand: 1 }, { unique: true }],
-  ],
-  'email-deployments': [
-    { brand: 1 },
-    { 'data.DeploymentTypeId': 1, brand: 1 },
-    [{ 'data.TrackId': 1, brand: 1 }, { unique: true }],
   ],
 };

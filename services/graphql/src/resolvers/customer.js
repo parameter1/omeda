@@ -6,46 +6,6 @@ const resolveOmedaCustomerId = require('../utils/resolve-omeda-customer-id');
 
 const noticeError = newrelic.noticeError.bind(newrelic);
 
-// const upsertCustomerData = async ({ id, encrypted = false, response }, { repos, loaders }) => {
-const upsertCustomerData = async () => {
-  // if (!response.data || !response.data.Id) return null;
-  // store customer record in local db.
-  // const { Id } = response.data;
-
-  // const getDataFromLoader = async (key) => {
-  //   const r = await loaders[key].load(Id);
-  //   return r ? r.data : [];
-  // };
-
-  // const [
-  //   Addresses,
-  //   CustomerDemographics,
-  //   EmailAddresses,
-  //   MergeHistory, // @todo should merged records be whiped from local?
-  //   Phones,
-  //   Subscriptions,
-  // ] = await Promise.all([
-  //   getDataFromLoader('customerPostalAddresses'),
-  //   getDataFromLoader('customerDemographics'),
-  //   getDataFromLoader('customerEmails'),
-  //   getDataFromLoader('mergeHistory'),
-  //   getDataFromLoader('customerPhoneNumbers'),
-  //   getDataFromLoader('customerSubscriptions'),
-  // ]);
-
-  // const record = {
-  //   ...response.data,
-  //   Addresses,
-  //   CustomerDemographics,
-  //   EmailAddresses,
-  //   MergeHistory,
-  //   Phones,
-  //   Subscriptions,
-  // };
-
-  // return repos.customer.upsert({ id, encrypted, record });
-};
-
 module.exports = {
   /**
    *
@@ -612,7 +572,7 @@ module.exports = {
     /**
      *
      */
-    async customerById(_, { input }, { apiClient, loaders, repos }) {
+    async customerById(_, { input }, { apiClient }) {
       const { id, reQueryOnInactive, errorOnNotFound } = input;
       const response = await apiClient.resource('customer').lookupById({
         customerId: id,
@@ -620,15 +580,13 @@ module.exports = {
         errorOnNotFound,
       });
       if (!response.data.Id) return null;
-      // store customer record in local db.
-      upsertCustomerData({ id, encrypted: false, response }, { repos, loaders }).catch(noticeError);
       return response.data;
     },
 
     /**
      *
      */
-    async customerByEncryptedId(_, { input }, { apiClient, loaders, repos }) {
+    async customerByEncryptedId(_, { input }, { apiClient }) {
       const { id, errorOnNotFound } = input;
       const response = await apiClient.resource('customer').lookupByEncryptedId({
         encryptedId: id,
@@ -636,15 +594,13 @@ module.exports = {
       });
 
       if (!response.data.Id) return null;
-      // store customer record in local db.
-      upsertCustomerData({ id, encrypted: true, response }, { repos, loaders }).catch(noticeError);
       return response.data;
     },
 
     /**
      *
      */
-    async customersByEmailAddress(_, { input }, { apiClient, loaders, repos }) {
+    async customersByEmailAddress(_, { input }, { apiClient }) {
       const { emailAddress, productId } = input;
       const { data } = await apiClient.resource('customer').lookupByEmailAddress({
         emailAddress,
@@ -657,12 +613,6 @@ module.exports = {
           customerId,
           reQueryOnInactive: true,
         });
-        // store customer record in local db.
-        upsertCustomerData({
-          id: customerId,
-          encrypted: false,
-          response,
-        }, { repos, loaders }).catch(noticeError);
         return response.data;
       }));
     },
