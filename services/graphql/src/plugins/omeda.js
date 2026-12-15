@@ -62,9 +62,6 @@ class OmedaGraphQLPlugin {
      * tenant. Without it, a rapid-identification that matched by email cannot be told apart from
      * one publisher not having deployed the client change -- the two need completely different
      * responses and looked identical in the first week of data.
-     *
-     * The brand already reaches the `apiRequest` mongo log below, but that cannot be faceted
-     * alongside transaction attributes, which is the whole point.
      */
     newrelic.addCustomAttributes({ omedaBrand: brand });
 
@@ -78,8 +75,6 @@ class OmedaGraphQLPlugin {
     const repos = createRepos({ brandKey: brand, client: mongodb });
     context.repos = repos;
     context.loaders = createLoaders({ apiClient, repos });
-
-    this.logRequest({ context, request });
 
     // keep brand data in-sync.
     const sync = syncFactory({ apiClient, repos, force: forceSync });
@@ -95,33 +90,6 @@ class OmedaGraphQLPlugin {
       // eslint-disable-next-line no-param-reassign
       requestContext.context = { ...contextFromServer, ...context };
     }
-  }
-
-  logRequest({ request, context }) {
-    const {
-      apiClient,
-      brand,
-      repos,
-      req,
-    } = context;
-
-    const doc = {
-      env: process.env.NODE_ENV,
-      date: new Date(),
-      brand,
-      appId: apiClient.appId,
-      clientAbbrev: apiClient.clientAbbrev,
-      inputId: apiClient.inputId,
-      ip: req.ip,
-      ua: req.get('user-agent'),
-      headers: req.headers,
-      request: {
-        query: request.query,
-        operationName: request.operationName,
-        variables: request.variables,
-      },
-    };
-    repos.apiRequest.insertOne({ doc }).catch(newrelic.noticeError.bind(newrelic));
   }
 
   /**
