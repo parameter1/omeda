@@ -1,6 +1,6 @@
 {
   "name": "@parameter1/omeda-mongodb",
-  "version": "1.3.0",
+  "version": "1.10.3",
   "description": "Provides repositories for reading and writing Omeda API data from and to MongoDB",
   "main": "src/index.js",
   "author": "Jacob Bare <jacob@parameter1.com>",
